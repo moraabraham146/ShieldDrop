@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShieldDrop — Powered by BrancioTecnology</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+  <link rel="shortcut icon" type="image/x-icon" href="/favicon.ico" />
+  <link rel="icon" type="image/png" sizes="256x256" href="/favicon.png" />
+  <link rel="apple-touch-icon" href="/favicon.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #0B0F19; color: #F1F5F9; }
+    .glass-card { background: rgba(17, 24, 39, 0.9); border: 1px solid rgba(255, 255, 255, 0.08); backdrop-filter: blur(12px); }
+    .dropi-gradient { background: linear-gradient(135deg, #FF6B00 0%, #EA580C 100%); }
+    .shield-glow { box-shadow: 0 0 24px rgba(255, 107, 0, 0.16); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- PANTALLA 1: GATE DE AUTENTICACIÓN OBLIGATORIA CON DROPI OAUTH -->
+  <div id="authGateView" class="flex-1 flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-lg w-full p-8 border-slate-800 shadow-2xl space-y-6">
+      <div class="flex items-center gap-3">
+        <img src="/favicon.png" alt="ShieldDrop" class="w-12 h-12 rounded-2xl shadow-lg shadow-orange-600/25" />
+        <div>
+          <h1 class="text-xl font-extrabold text-white">Shield<span class="text-orange-500">Drop</span></h1>
+          <p class="text-xs text-slate-400">Powered by <strong class="text-slate-200">BrancioTecnology</strong></p>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <span class="inline-block text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-orange-500/15 text-orange-400 border border-orange-500/30">
+          Conexión Oficial MCP Requerida
+        </span>
+        <h2 class="text-lg font-bold text-white">Vincula tu cuenta real de Dropi para auditar</h2>
+        <p class="text-xs text-slate-300 leading-relaxed">
+          Para garantizar datos 100% reales sin simulaciones, ShieldDrop se conecta directamente a <code class="text-orange-400">https://mcp.dropi.co/mcp</code> mediante el servidor oficial de autenticación <code class="text-orange-400">oauth.dropi.co</code>.
+        </p>
+      </div>
+
+      <div id="authErrorBanner" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-xs text-rose-300"></div>
+
+      <div class="space-y-3">
+        <a
+          href="/auth/login"
+          class="w-full py-3.5 px-4 rounded-xl dropi-gradient hover:opacity-95 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-orange-600/25 transition"
+        >
+          <span>Iniciar sesión con Dropi (OAuth Oficial)</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+          </svg>
+        </a>
+
+        <div class="relative flex py-1 items-center">
+          <div class="flex-grow border-t border-slate-800"></div>
+          <span class="flex-shrink mx-3 text-[11px] text-slate-500 uppercase">o si ya autenticaste en VS Code</span>
+          <div class="flex-grow border-t border-slate-800"></div>
+        </div>
+
+        <form id="tokenConnectForm" class="flex gap-2">
+          <input
+            type="password"
+            id="directBearerInput"
+            placeholder="Pegar Bearer Token de sesión MCP..."
+            required
+            class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-orange-500"
+          />
+          <button
+            type="submit"
+            id="btnConnectToken"
+            class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white border border-slate-700 transition cursor-pointer"
+          >
+            Conectar
+          </button>
+        </form>
+      </div>
+
+      <div class="rounded-xl bg-slate-950/70 border border-slate-800/80 p-3.5 text-[11px] text-slate-400 space-y-1">
+        <p class="font-semibold text-slate-300">Garantía de Seguridad Dropi:</p>
+        <p>• Nunca ingresas tu contraseña fuera del dominio oficial <strong>oauth.dropi.co</strong>.</p>
+        <p>• El MCP bloquea por diseño cualquier acceso a tu Wallet, retiros o exportación de datos.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANTALLA 2: DASHBOARD EN VIVO -->
+  <div id="dashboardView" class="hidden flex-1 flex flex-col">
+    <header class="border-b border-slate-800/80 bg-slate-950/90 sticky top-0 z-40 backdrop-blur-md">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <img src="/favicon.png" alt="ShieldDrop" class="w-9 h-9 rounded-xl" />
+          <div>
+            <span class="text-base font-extrabold text-white">Shield<span class="text-orange-500">Drop</span></span>
+            <p class="text-[11px] text-slate-400">Powered by <strong class="text-slate-200">BrancioTecnology</strong> • Sesión OAuth Activa</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-xs">
+            <span class="text-slate-400 text-[11px]">Flete RTO ($):</span>
+            <input
+              type="number"
+              id="shippingCostInput"
+              step="0.50"
+              min="0"
+              value="5.50"
+              onchange="recalculateRoiDisplay()"
+              class="w-14 bg-slate-950 border border-slate-700 rounded px-1.5 py-0.5 text-xs font-bold text-orange-400 text-right focus:outline-none focus:border-orange-500"
+            />
+          </div>
+
+          <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-950/60 border border-emerald-500/30 text-xs text-emerald-300">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="connectedToolsBadge">MCP Conectado</span>
+          </div>
+          <button onclick="logoutSession()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-950 text-slate-300 hover:text-rose-300 border border-slate-700 transition cursor-pointer">
+            Desconectar
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+      <!-- KPIs Reales + Impacto Financiero ROI -->
+      <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
+        <div class="glass-card rounded-2xl p-4">
+          <p class="text-[10px] uppercase tracking-wider text-slate-400">Consultas MCP</p>
+          <p id="kpiTotal" class="text-2xl font-extrabold text-white mt-1">0</p>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <p class="text-[10px] uppercase tracking-wider text-emerald-400">Aprobados</p>
+          <p id="kpiApproved" class="text-2xl font-extrabold text-emerald-400 mt-1">0</p>
+        </div>
+        <div class="glass-card rounded-2xl p-4 border-sky-500/30">
+          <p class="text-[10px] uppercase tracking-wider text-sky-400">Excepción Manual</p>
+          <p id="kpiManualApproved" class="text-2xl font-extrabold text-sky-400 mt-1">0</p>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <p class="text-[10px] uppercase tracking-wider text-amber-400">Nulo / Revisar</p>
+          <p id="kpiReview" class="text-2xl font-extrabold text-amber-400 mt-1">0</p>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <p class="text-[10px] uppercase tracking-wider text-rose-400">Retenidos Riesgo</p>
+          <p id="kpiBlocked" class="text-2xl font-extrabold text-rose-400 mt-1">0</p>
+        </div>
+        <div class="glass-card rounded-2xl p-4 shield-glow border-orange-500/35">
+          <p class="text-[10px] uppercase tracking-wider text-orange-400">Fletes Ahorrados</p>
+          <p id="kpiRoiSaved" class="text-2xl font-extrabold text-orange-400 mt-1">$0.00</p>
+        </div>
+      </section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Inspector de Huella Digital Real (5 cols) -->
+        <section class="lg:col-span-5 glass-card rounded-2xl p-6 space-y-4">
+          <div>
+            <h2 class="text-base font-bold text-white">Auditoría Real de Huella Digital</h2>
+            <p class="text-xs text-slate-400">Consulta directa a la red de Dropi mediante MCP</p>
+          </div>
+
+          <form id="realPhoneForm" class="flex gap-2">
+            <input
+              type="text"
+              id="realPhoneInput"
+              placeholder="Ej: 04141234567 o 3125121072"
+              required
+              class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-orange-500"
+            />
+            <button
+              type="submit"
+              id="btnRealAudit"
+              class="dropi-gradient px-4 py-2.5 rounded-xl text-sm font-semibold text-white cursor-pointer whitespace-nowrap"
+            >
+              Consultar MCP
+            </button>
+          </form>
+
+          <div id="realAuditError" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-xs text-rose-300"></div>
+
+          <div id="realAuditResult" class="hidden rounded-xl bg-slate-900 border border-slate-800 p-4 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2.5 gap-2">
+              <div>
+                <span id="rPhone" class="font-mono font-bold text-white text-sm">-</span>
+                <span id="rAuditId" class="ml-2 text-[10px] font-mono text-slate-500">-</span>
+              </div>
+              <span id="rBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full text-right">-</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 text-center">
+              <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800">
+                <p class="text-[11px] text-slate-400">Prob. Entrega</p>
+                <p id="rDelivery" class="text-lg font-extrabold text-emerald-400">-</p>
+              </div>
+              <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800">
+                <p class="text-[11px] text-slate-400">Prob. Devolución</p>
+                <p id="rReturn" class="text-lg font-extrabold text-rose-400">-</p>
+              </div>
+            </div>
+
+            <div class="text-xs text-slate-300 space-y-1">
+              <p>Tipo: <strong id="rType" class="text-white">-</strong> • Riesgo Red: <strong id="rLabel" class="text-orange-400">-</strong></p>
+              <p class="text-slate-400 text-[11px]">Herramienta ejecutada: <code id="rTool" class="text-emerald-400">-</code></p>
+            </div>
+
+            <div class="p-3 rounded-lg bg-orange-500/10 border border-orange-500/20 text-xs text-slate-200" id="rRec">-</div>
+
+            <!-- Acciones Comerciales: WhatsApp 1-Clic + Excepción Manual -->
+            <div class="space-y-2 pt-1">
+              <a
+                id="btnWhatsAppConfirm"
+                href="https://wa.me/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="w-full py-2.5 px-3 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/50 text-xs font-bold flex items-center justify-center gap-2 transition"
+              >
+                <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+                </svg>
+                <span>Enviar WhatsApp de Confirmación (1 Clic)</span>
+              </a>
+
+              <div id="manualOverrideBox" class="hidden">
+                <button
+                  type="button"
+                  onclick="openManualOverrideModal()"
+                  class="w-full py-2.5 px-3 rounded-xl bg-sky-600/20 hover:bg-sky-600/30 text-sky-300 border border-sky-500/40 text-xs font-semibold flex items-center justify-center gap-2 transition cursor-pointer"
+                >
+                  <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <span>Aplicar Excepción: Aprobar Manualmente</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Banner de Trazabilidad si ya fue aprobado manualmente -->
+            <div id="manualOverrideBadgeBox" class="hidden p-3 rounded-lg bg-sky-500/10 border border-sky-500/30 text-xs text-sky-200 space-y-1">
+              <p class="font-bold text-sky-300">✓ Excepción Manual Registrada (Human-in-the-Loop)</p>
+              <p id="rOverrideReason" class="text-[11px]">-</p>
+              <p id="rOverrideMeta" class="text-[10px] text-sky-400/80">-</p>
+            </div>
+
+            <details class="text-[11px] text-slate-400">
+              <summary class="cursor-pointer hover:text-slate-200">Ver respuesta cruda del servidor MCP</summary>
+              <pre id="rRaw" class="mt-2 p-2 rounded bg-slate-950 overflow-x-auto text-[10px] text-emerald-300"></pre>
+            </details>
+          </div>
+        </section>
+
+        <!-- Órdenes Reales de la Cuenta Conectada + Bitácora (7 cols) -->
+        <section class="lg:col-span-7 space-y-6">
+          <div class="glass-card rounded-2xl p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-base font-bold text-white">Órdenes Reales en tu Cuenta Dropi</h2>
+                <p class="text-xs text-slate-400">Extraídas en tiempo real mediante la herramienta <code class="text-orange-400">List Orders</code> del MCP</p>
+              </div>
+              <button onclick="loadRealOrders()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white border border-slate-700 cursor-pointer">
+                Sincronizar Órdenes
+              </button>
+            </div>
+
+            <div id="realOrdersContainer" class="space-y-3">
+              <p class="text-xs text-slate-400">Cargando órdenes reales desde Dropi MCP...</p>
+            </div>
+          </div>
+
+          <!-- Bitácora de Auditorías y Excepciones Manuales -->
+          <div class="glass-card rounded-2xl p-6 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold text-white">Bitácora de Auditorías y Excepciones Manuales</h2>
+                <p class="text-[11px] text-slate-400">Registro auditable de decisiones y aprobaciones manuales sobre casos nulos</p>
+              </div>
+              <button onclick="clearAuditHistory()" class="px-2.5 py-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900/60 text-rose-300 border border-rose-500/30 text-[11px] font-semibold cursor-pointer whitespace-nowrap">
+                Limpiar Datos
+              </button>
+            </div>
+            <div id="auditLogContainer" class="space-y-2 max-h-64 overflow-y-auto pr-1">
+              <p class="text-xs text-slate-500">Aún no se han ejecutado auditorías en esta sesión.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="border-t border-slate-800/80 bg-slate-950 py-4 text-center text-xs text-slate-400">
+      <strong>ShieldDrop</strong> — Powered by <strong class="text-orange-400">BrancioTecnology</strong> • Conectado en vivo a <code class="text-slate-300">https://mcp.dropi.co/mcp</code>
+    </footer>
+  </div>
+
+  <!-- MODAL: EXCEPCIÓN DE APROBACIÓN MANUAL -->
+  <div id="overrideModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="glass-card rounded-2xl max-w-md w-full p-6 border-slate-700 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Excepción de Aprobación Manual</h3>
+        <button onclick="closeManualOverrideModal()" class="text-slate-400 hover:text-white text-lg">&times;</button>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        Estás autorizando manualmente el despacho de un comprador cuyo resultado en la red Dropi fue <strong class="text-amber-300">nulo / sin historial</strong> o requiere validación humana. Esta acción quedará registrada en la bitácora de auditoría.
+      </p>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Responsable / Operador</label>
+          <input
+            type="text"
+            id="overrideOperatorInput"
+            value="Supervisor Logístico"
+            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-sky-500"
+          />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Motivo de la excepción (Obligatorio)</label>
+          <textarea
+            id="overrideReasonInput"
+            rows="3"
+            placeholder="Ej: Comprador nuevo (resultado nulo), se confirmó dirección exacta y disponibilidad de pago por WhatsApp."
+            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-sky-500"
+          ></textarea>
+        </div>
+      </div>
+      <div id="overrideModalError" class="hidden text-xs text-rose-400"></div>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeManualOverrideModal()" class="px-3 py-2 rounded-lg text-xs text-slate-300 hover:bg-slate-800">Cancelar</button>
+        <button onclick="submitManualOverride()" id="btnConfirmOverride" class="px-4 py-2 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white cursor-pointer">
+          Confirmar Aprobación Manual
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentAuditRecord = null;
+    let latestMetrics = { total_audited: 0, approved: 0, manually_approved: 0, null_pending: 0, review: 0, blocked: 0 };
+
+    function buildClientWhatsAppUrl(rawPhone) {
+      let digits = String(rawPhone || '').replace(/[^0-9]/g, '');
+      if (digits.startsWith('04') && digits.length === 11) {
+        digits = '58' + digits.slice(1);
+      } else if (digits.startsWith('3') && digits.length === 10) {
+        digits = '57' + digits;
+      }
+      const msg = '¡Hola! Te escribimos del equipo de logística para confirmar tu pedido contraentrega. Por favor confírmanos tu dirección exacta con punto de referencia y disponibilidad para recibirlo antes de generar tu guía de envío. ¡Muchas gracias!';
+      return `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`;
+    }
+
+    function recalculateRoiDisplay() {
+      const unitCost = parseFloat(document.getElementById('shippingCostInput')?.value || '5.50') || 0;
+      const preventedCount = (latestMetrics.blocked || 0) + ((latestMetrics.review || 0) + (latestMetrics.null_pending || 0)) * 0.5;
+      const savedTotal = preventedCount * unitCost;
+      document.getElementById('kpiRoiSaved').textContent = `$${savedTotal.toFixed(2)}`;
+    }
+
+    async function checkAuthStatus() {
+      const params = new URLSearchParams(window.location.search);
+      const authError = params.get('auth_error');
+      if (authError) {
+        const banner = document.getElementById('authErrorBanner');
+        banner.textContent = authError;
+        banner.classList.remove('hidden');
+      }
+
+      const res = await fetch('/api/auth/status');
+      const data = await res.json();
+
+      if (data.authenticated) {
+        document.getElementById('authGateView').classList.add('hidden');
+        document.getElementById('dashboardView').classList.remove('hidden');
+        document.getElementById('connectedToolsBadge').textContent =
+          `MCP Activo (${data.available_tools?.length || 0} herramientas)`;
+        if (data.default_shipping_cost) {
+          document.getElementById('shippingCostInput').value = Number(data.default_shipping_cost).toFixed(2);
+        }
+        loadRealOrders();
+        refreshRealHistory();
+      } else {
+        document.getElementById('authGateView').classList.remove('hidden');
+        document.getElementById('dashboardView').classList.add('hidden');
+        if (data.error) {
+          const banner = document.getElementById('authErrorBanner');
+          banner.textContent = data.error;
+          banner.classList.remove('hidden');
+        }
+      }
+    }
+
+    document.getElementById('tokenConnectForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const token = document.getElementById('directBearerInput').value.trim();
+      const btn = document.getElementById('btnConnectToken');
+      btn.textContent = 'Validando...';
+      btn.disabled = true;
+
+      const res = await fetch('/api/auth/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token })
+      });
+      const data = await res.json();
+      btn.textContent = 'Conectar';
+      btn.disabled = false;
+
+      if (res.ok && data.authenticated) {
+        checkAuthStatus();
+      } else {
+        const banner = document.getElementById('authErrorBanner');
+        banner.textContent = data.error || 'Error validando token MCP.';
+        banner.classList.remove('hidden');
+      }
+    });
+
+    async function logoutSession() {
+      await fetch('/api/auth/logout', { method: 'POST' });
+      window.location.href = '/';
+    }
+
+    async function loadRealOrders() {
+      const container = document.getElementById('realOrdersContainer');
+      container.innerHTML = '<p class="text-xs text-slate-400">Consultando órdenes reales en Dropi MCP...</p>';
+
+      const res = await fetch('/api/orders/real');
+      const data = await res.json();
+
+      if (!res.ok) {
+        container.innerHTML = `<div class="p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-xs text-rose-300">${data.error}</div>`;
+        return;
+      }
+
+      if (!data.orders || data.orders.length === 0) {
+        container.innerHTML = `
+          <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-5 text-center space-y-2">
+            <p class="text-sm font-semibold text-white">Tu cuenta de Dropi aún no tiene órdenes registradas</p>
+            <p class="text-xs text-slate-400">Respuesta real del MCP (<code class="text-orange-400">${data.tool_used}</code>): 0 pedidos encontrados. Usa el <strong>Inspector de Huella Digital</strong> para auditar compradores en la red Dropi, enviar confirmación por WhatsApp o aplicar aprobaciones manuales sobre casos nulos.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = data.orders.map(o => {
+        const phone = o.phone || o.telefono || o.customer_phone || '';
+        const name = o.customer_name || o.nombre || o.name || 'Cliente Dropi';
+        const id = o.id || o.order_id || 'ORD';
+        const status = o.status || o.estado || 'Pendiente';
+        return `
+          <div class="rounded-xl bg-slate-900 border border-slate-800 p-4 flex items-center justify-between gap-3">
+            <div>
+              <p class="text-xs font-bold text-white"><span class="text-orange-400 font-mono">#${id}</span> • ${name}</p>
+              <p class="text-xs text-slate-400 mt-0.5">Tel: <span class="font-mono text-slate-200">${phone || 'Sin teléfono'}</span> • Estado: ${status}</p>
+            </div>
+            ${phone ? `
+              <button onclick="auditOrderPhone('${phone}')" class="px-3 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-500 text-xs font-semibold text-white cursor-pointer">
+                Auditar Huella
+              </button>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function auditOrderPhone(phone) {
+      document.getElementById('realPhoneInput').value = phone;
+      document.getElementById('realPhoneForm').dispatchEvent(new Event('submit'));
+    }
+
+    function renderAuditCard(a) {
+      currentAuditRecord = a;
+      document.getElementById('rPhone').textContent = a.phone;
+      document.getElementById('rAuditId').textContent = a.audit_id || '';
+
+      const badge = document.getElementById('rBadge');
+      badge.textContent = a.decision.badge;
+      const st = a.decision.status;
+      badge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full ' + (
+        st === 'APPROVED' ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' :
+        st === 'MANUALLY_APPROVED' ? 'bg-sky-500/15 text-sky-300 border border-sky-500/40' :
+        st === 'BLOCKED' ? 'bg-rose-500/15 text-rose-400 border border-rose-500/30' :
+        'bg-amber-500/15 text-amber-400 border border-amber-500/30'
+      );
+
+      document.getElementById('rDelivery').textContent = a.delivery_probability !== null ? `${a.delivery_probability}%` : 'NULO';
+      document.getElementById('rReturn').textContent = a.return_probability !== null ? `${a.return_probability}%` : 'NULO';
+      document.getElementById('rType').textContent = a.buyer_type;
+      document.getElementById('rLabel').textContent = a.risk_label;
+      document.getElementById('rTool').textContent = a.mcp_tool_executed;
+      document.getElementById('rRec').textContent = a.decision.recommendation;
+      document.getElementById('rRaw').textContent = a.raw_mcp_response;
+
+      const waBtn = document.getElementById('btnWhatsAppConfirm');
+      const finalWaUrl = (a.whatsapp && a.whatsapp.wa_url) ? a.whatsapp.wa_url : buildClientWhatsAppUrl(a.phone);
+      waBtn.href = finalWaUrl;
+      waBtn.classList.remove('hidden');
+
+      const overrideBtnBox = document.getElementById('manualOverrideBox');
+      const overrideInfoBox = document.getElementById('manualOverrideBadgeBox');
+
+      if (a.manual_override && a.manual_override.applied) {
+        overrideBtnBox.classList.add('hidden');
+        overrideInfoBox.classList.remove('hidden');
+        document.getElementById('rOverrideReason').textContent = `Motivo: ${a.manual_override.reason}`;
+        document.getElementById('rOverrideMeta').textContent = `Autorizado por ${a.manual_override.approved_by} • Estado previo: ${a.manual_override.previous_status}`;
+      } else if (a.allow_manual_override && st !== 'APPROVED') {
+        overrideBtnBox.classList.remove('hidden');
+        overrideInfoBox.classList.add('hidden');
+      } else {
+        overrideBtnBox.classList.add('hidden');
+        overrideInfoBox.classList.add('hidden');
+      }
+
+      document.getElementById('realAuditResult').classList.remove('hidden');
+    }
+
+    document.getElementById('realPhoneForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const phone = document.getElementById('realPhoneInput').value.trim();
+      const btn = document.getElementById('btnRealAudit');
+      const errBox = document.getElementById('realAuditError');
+      errBox.classList.add('hidden');
+      btn.textContent = 'Consultando...';
+      btn.disabled = true;
+
+      try {
+        const res = await fetch('/api/audit/real-phone', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          errBox.textContent = data.error;
+          errBox.classList.remove('hidden');
+          return;
+        }
+        renderAuditCard(data.audit);
+        refreshRealHistory();
+      } finally {
+        btn.textContent = 'Consultar MCP';
+        btn.disabled = false;
+      }
+    });
+
+    function openManualOverrideModal() {
+      if (!currentAuditRecord) return;
+      document.getElementById('overrideModalError').classList.add('hidden');
+      document.getElementById('overrideReasonInput').value = currentAuditRecord.is_null_case
+        ? 'Comprador nuevo sin historial en red Dropi (resultado nulo). Confirmado por WhatsApp antes del despacho.'
+        : '';
+      document.getElementById('overrideModal').classList.remove('hidden');
+      document.getElementById('overrideModal').classList.add('flex');
+    }
+
+    function closeManualOverrideModal() {
+      document.getElementById('overrideModal').classList.add('hidden');
+      document.getElementById('overrideModal').classList.remove('flex');
+    }
+
+    async function submitManualOverride() {
+      if (!currentAuditRecord) return;
+      const reason = document.getElementById('overrideReasonInput').value.trim();
+      const operator = document.getElementById('overrideOperatorInput').value.trim();
+      const errEl = document.getElementById('overrideModalError');
+      const btn = document.getElementById('btnConfirmOverride');
+
+      errEl.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Guardando excepción...';
+
+      try {
+        const res = await fetch(`/api/audit/${currentAuditRecord.audit_id}/manual-approve`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ reason, operator })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          errEl.textContent = data.error;
+          errEl.classList.remove('hidden');
+          return;
+        }
+        closeManualOverrideModal();
+        renderAuditCard(data.audit);
+        refreshRealHistory();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Confirmar Aprobación Manual';
+      }
+    }
+
+    async function clearAuditHistory() {
+      if (!confirm('¿Seguro que deseas eliminar todas las auditorías registradas?')) return;
+      await fetch('/api/history/real', { method: 'DELETE' });
+      currentAuditRecord = null;
+      document.getElementById('realAuditResult').classList.add('hidden');
+      refreshRealHistory();
+    }
+
+    async function refreshRealHistory() {
+      const res = await fetch('/api/history/real');
+      const data = await res.json();
+      latestMetrics = data.metrics;
+      document.getElementById('kpiTotal').textContent = latestMetrics.total_audited;
+      document.getElementById('kpiApproved').textContent = latestMetrics.approved;
+      document.getElementById('kpiManualApproved').textContent = latestMetrics.manually_approved;
+      document.getElementById('kpiReview').textContent = (latestMetrics.null_pending || 0) + (latestMetrics.review || 0);
+      document.getElementById('kpiBlocked').textContent = latestMetrics.blocked;
+      recalculateRoiDisplay();
+
+      const logContainer = document.getElementById('auditLogContainer');
+      if (!data.history || data.history.length === 0) {
+        logContainer.innerHTML = '<p class="text-xs text-slate-500">Aún no se han ejecutado auditorías en esta sesión.</p>';
+        return;
+      }
+
+      logContainer.innerHTML = data.history.map(item => {
+        const isManual = item.decision?.status === 'MANUALLY_APPROVED';
+        const isNull = item.decision?.status === 'NULL_PENDING';
+        const waLink = (item.whatsapp && item.whatsapp.wa_url) ? item.whatsapp.wa_url : buildClientWhatsAppUrl(item.phone);
+        return `
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+            <div>
+              <span class="font-mono font-bold text-white">${item.phone}</span>
+              <span class="text-[10px] font-mono text-slate-500 ml-1.5">${item.audit_id}</span>
+              <p class="text-[11px] text-slate-400 mt-0.5">${item.decision?.badge}</p>
+              ${isManual ? `<p class="text-[10px] text-sky-400 mt-0.5">✓ ${item.manual_override?.reason}</p>` : ''}
+            </div>
+            <div class="flex items-center gap-1.5">
+              <a href="${waLink}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 text-[11px] font-semibold">
+                WhatsApp
+              </a>
+              ${isNull ? `
+                <button onclick='selectFromLog(${JSON.stringify(item).replace(/'/g, "&#39;")})' class="px-2.5 py-1.5 rounded-lg bg-sky-600/20 hover:bg-sky-600/30 text-sky-300 border border-sky-500/40 text-[11px] font-semibold cursor-pointer">
+                  Aprobar Manual
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectFromLog(item) {
+      renderAuditCard(item);
+      openManualOverrideModal();
+    }
+
+    checkAuthStatus();
+  </script>
+</body>
+</html>

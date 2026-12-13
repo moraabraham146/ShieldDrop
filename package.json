@@ -1,0 +1,28 @@
+{
+  "name": "shielddrop",
+  "version": "1.0.0",
+  "description": "ShieldDrop - Auditoría en Tiempo Real, Confirmación WhatsApp, Excepción Manual y List Orders con Dropi MCP. Powered by BrancioTecnology.",
+  "main": "src/server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "keywords": [
+    "dropi",
+    "mcp",
+    "oauth2",
+    "hackathon",
+    "rto-prevention",
+    "whatsapp-confirmation",
+    "branciotecnology"
+  ],
+  "author": "BrancioTecnology",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.19.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "@modelcontextprotocol/sdk": "^1.0.4"
+  }
+}
